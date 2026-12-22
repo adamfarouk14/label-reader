@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "api/one.js": { "maxDuration": 60 },
+    "api/sheet.js": { "maxDuration": 60 }
+  }
+}

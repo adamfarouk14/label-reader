@@ -1,0 +1,91 @@
+:root {
+  --navy: #1f3864;
+  --blue: #2563eb;
+  --bg: #f5f7fb;
+  --line: #e3e8f0;
+  --red: #c0392b;
+  --ink: #16213a;
+  --muted: #6b7a94;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+header { background: var(--navy); color: #fff; padding: 18px 16px; }
+header h1 { margin: 0; font-size: 19px; font-weight: 700; }
+header p { margin: 6px 0 0; font-size: 13px; opacity: .82; line-height: 1.6; }
+
+main { padding: 16px; max-width: 820px; margin: 0 auto; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.pick {
+  display: block;
+  border: 2px dashed #b9c6dd;
+  border-radius: 14px;
+  padding: 26px 14px;
+  text-align: center;
+  cursor: pointer;
+}
+.pick b { display: block; font-size: 16px; color: var(--navy); margin-bottom: 6px; }
+.pick span { font-size: 13px; color: var(--muted); }
+
+input[type=file] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 16px;
+  font-weight: 700;
+  width: 100%;
+  cursor: pointer;
+}
+.primary { background: var(--blue); color: #fff; }
+.primary:disabled { background: #9db2d6; cursor: default; }
+.ghost { background: #eef2f9; color: var(--navy); }
+
+.row { display: flex; gap: 10px; margin-top: 10px; }
+
+.stat { font-size: 14px; color: #43536f; margin-bottom: 10px; }
+.stat:empty { display: none; }
+
+.tablewrap { overflow: auto; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #eef2f9; color: var(--navy); padding: 9px 6px; font-weight: 700; }
+td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: center; }
+td.serial { font-family: ui-monospace, Menlo, monospace; letter-spacing: .4px; }
+.bad { color: var(--red); font-weight: 700; }
+.badhead th { background: #fdecea; color: #9c0006; }
+
+.note { font-size: 12px; color: var(--muted); line-height: 1.7; margin: 10px 0 0; }
+
+.bar { height: 6px; background: #e6ecf6; border-radius: 6px; overflow: hidden; margin: 12px 0 0; }
+.bar i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .3s; }
+
+/* the reason a photo came back غير ظاهر, and the retry note */
+td.model .why { font-size: 11px; line-height: 1.5; margin-top: 4px; }
+.why { color: var(--red); text-align: start; }
+.retrytag { color: #8a6100; }
+tr.retryrow td.serial, tr.retryrow td.model { background: #fff8e6; }
+.badhead th { padding: 10px 6px; font-size: 13px; }

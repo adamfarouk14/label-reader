@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1f3864">
+<title>صور الليبلات إلى شيت</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <h1>صور الليبلات إلى شيت</h1>
+  <p>اختار صور ليبلات الكراتين كلها مرة واحدة، وهتطلعلك شيت فيه السيريال والموديل.</p>
+</header>
+<main>
+  <section class="card">
+    <label class="pick" for="file">
+      <b>اختار الصور</b>
+      <span>تقدر تختار كل الصور مرة واحدة من الجاليري</span>
+    </label>
+    <input id="file" type="file" accept="image/*" multiple>
+    <div id="picked" class="stat"></div>
+    <button id="go" class="primary" disabled>حوّل</button>
+    <div id="barwrap" class="bar" hidden><i id="bar"></i></div>
+    <p class="note">صوّر الليبل قريب وواضح، ومن غير انعكاس ضوء.</p>
+    <p class="note">الصور اللي تفضل مش مقروءة هتفضل ظاهرة هنا بس، ومش هتدخل في ملف الإكسيل.</p>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <div id="stat" class="stat"></div>
+    <div class="tablewrap"><table id="table"></table></div>
+    <div class="row"><button id="download" class="primary">نزّل الإكسيل</button></div>
+    <div class="row"><button id="again" class="ghost">ابدأ من جديد</button></div>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

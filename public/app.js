@@ -19,15 +19,24 @@ const stat = $('stat');
 const table = $('table');
 const download = $('download');
 const again = $('again');
+const preview = $('preview');
+const previewImage = $('previewImage');
+const previewCaption = $('previewCaption');
+const previewClose = $('previewClose');
 
 let files = [];
 let rows = [];
 let lastRequestAt = 0;
+const previewUrls = new Map();
+let previewReturnFocus = null;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 fileInput.addEventListener('change', () => {
+  closePreview();
+  clearPreviewUrls();
   files = Array.from(fileInput.files || []);
+  rows = [];
   picked.textContent = files.length ? `اتاختارت ${files.length} صورة` : '';
   go.disabled = !files.length;
   result.hidden = true;
@@ -35,6 +44,8 @@ fileInput.addEventListener('change', () => {
 
 go.addEventListener('click', async () => {
   if (!files.length) return;
+  closePreview();
+  clearPreviewUrls();
   go.disabled = true;
   result.hidden = true;
   rows = new Array(files.length);
@@ -59,6 +70,7 @@ async function runPass(pass, indexes) {
     const i = indexes[n];
     setProgress(n, indexes.length, label);
     rows[i] = await readOne(files[i], pass);
+    rows[i].sourceIndex = i;
     setProgress(n + 1, indexes.length, label);
   }
 }
@@ -268,6 +280,8 @@ download.addEventListener('click', async () => {
 });
 
 again.addEventListener('click', () => {
+  closePreview();
+  clearPreviewUrls();
   files = [];
   rows = [];
   fileInput.value = '';
@@ -276,8 +290,69 @@ again.addEventListener('click', () => {
   result.hidden = true;
 });
 
+table.addEventListener('click', event => {
+  const button = event.target.closest('.preview-button');
+  if (!button) return;
+  openPreview(Number(button.dataset.previewIndex), button);
+});
+
+previewClose.addEventListener('click', closePreview);
+preview.addEventListener('click', event => {
+  if (event.target === preview) closePreview();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && preview.open) closePreview();
+});
+
+function previewUrl(index) {
+  const file = files[index];
+  if (!file) return '';
+  if (!previewUrls.has(index)) previewUrls.set(index, URL.createObjectURL(file));
+  return previewUrls.get(index);
+}
+
+function clearPreviewUrls() {
+  for (const url of previewUrls.values()) URL.revokeObjectURL(url);
+  previewUrls.clear();
+}
+
+function openPreview(index, button) {
+  const file = files[index];
+  const url = previewUrl(index);
+  if (!file || !url) return;
+
+  previewReturnFocus = button;
+  previewImage.src = url;
+  previewImage.alt = file.name || '';
+  previewCaption.textContent = file.name || '';
+  if (typeof preview.showModal === 'function') preview.showModal();
+  else preview.setAttribute('open', '');
+}
+
+function closePreview() {
+  if (preview.open && typeof preview.close === 'function') preview.close();
+  else preview.removeAttribute('open');
+  previewImage.removeAttribute('src');
+  previewImage.alt = '';
+  previewCaption.textContent = '';
+  if (previewReturnFocus && previewReturnFocus.isConnected) previewReturnFocus.focus();
+  previewReturnFocus = null;
+}
+
+function uniqueReadableBySerial(list) {
+  const seen = new Set();
+  return list.filter(row => {
+    if (!row || row.readable !== true) return true;
+    const serial = String(row.serial || '').trim();
+    if (!serial) return true;
+    if (seen.has(serial)) return false;
+    seen.add(serial);
+    return true;
+  });
+}
+
 function buildRows() {
-  return rows.map(row => {
+  const built = rows.map(row => {
     if (!row) return row;
     return {
       file: row.file,
@@ -288,6 +363,7 @@ function buildRows() {
       retried: Boolean(row.retried)
     };
   });
+  return uniqueReadableBySerial(built);
 }
 
 function esc(value) {
@@ -296,31 +372,46 @@ function esc(value) {
   ));
 }
 
+function fileCell(row) {
+  const index = Number.isInteger(row.sourceIndex) ? row.sourceIndex : -1;
+  const file = index >= 0 ? files[index] : null;
+  const filename = row.file || (file && file.name) || 'image.jpg';
+  const url = index >= 0 ? previewUrl(index) : '';
+  const thumbnail = url
+    ? `<button class="preview-button" type="button" data-preview-index="${index}" aria-label="افتح الصورة بالحجم الكامل: ${esc(filename)}"><img class="preview-thumb" src="${url}" alt=""></button>`
+    : '<span class="preview-thumb placeholder" aria-hidden="true"></span>';
+
+  return `<td class="filecell"><div class="file-entry">${thumbnail}<span class="file-name" dir="auto">${esc(filename)}</span></div></td>`;
+}
+
 function rowHtml(n, row, isBad) {
+  row = row || {};
   const why = isBad && row.note ? `<div class="why">${esc(row.note)}</div>` : '';
   const retry = row.retried ? '<div class="why retrytag">اتقرأ في المحاولة التانية · راجعه</div>' : '';
   const cls = isBad ? ' class="badrow"' : (row.retried ? ' class="retryrow"' : '');
-  const serialOrFile = isBad ? row.file : row.serial;
+  const file = (isBad || row.retried) ? fileCell(row) : '<td class="filecell"></td>';
+  const serial = isBad ? '' : row.serial;
   return `<tr${cls}>` +
     `<td>${n}</td>` +
-    `<td class="serial">${esc(serialOrFile) || '—'}</td>` +
+    file +
+    `<td class="serial">${esc(serial) || '—'}</td>` +
     `<td class="model">${esc(row.model) || '—'}${retry}${why}</td>` +
     '</tr>';
 }
 
 function render() {
-  const built = buildRows();
+  const built = uniqueReadableBySerial(rows.map(row => row ? Object.assign({}, row) : row));
   const ok = built.filter(row => row && row.readable);
   const bad = built.filter(row => !row || !row.readable);
 
   stat.innerHTML = `ظاهر: <b>${ok.length}</b> &nbsp;·&nbsp; غير ظاهر: <b class="bad">${bad.length}</b>`;
 
-  let html = '<tr><th>م</th><th>السيريال</th><th>الموديل</th></tr>';
+  let html = '<tr><th>م</th><th>الصورة والملف</th><th>السيريال</th><th>الموديل</th></tr>';
   ok.sort((a, b) => (a.model + a.serial).localeCompare(b.model + b.serial));
   ok.forEach((row, i) => { html += rowHtml(i + 1, row, false); });
 
   if (bad.length) {
-    html += '<tr class="badhead"><th colspan="3">غير ظاهر</th></tr>';
+    html += '<tr class="badhead"><th colspan="4">غير ظاهر</th></tr>';
     bad.forEach((row, i) => { html += rowHtml(i + 1, row, true); });
   }
 
